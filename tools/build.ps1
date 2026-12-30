@@ -16,7 +16,7 @@ $flags = @('-nologo','-std:c++20','-O2','-EHsc','-mavx','-mfma','/clang:-ffp-con
 & "$llvm\clang-cl.exe" @flags "$root\tools\ppurecomp\main.cpp" "$root\tools\ppurecomp\emit.cpp" /Fe"$root\build\ppurecomp.exe" /Fo"$root\build\"
 if ($LASTEXITCODE) { throw "ppurecomp build failed" }
 
-& "$llvm\clang-cl.exe" @flags "$root\runtime\src\main.cpp" "$root\runtime\src\memory.cpp" "$root\runtime\src\game_link.cpp" "$root\gpu\src\vk_stub.cpp" /Fe"$root\build\k2inmyoldpc-recomp.exe" /Fo"$root\build\"
+& "$llvm\clang-cl.exe" @flags "$root\runtime\src\main.cpp" "$root\runtime\src\memory.cpp" "$root\runtime\src\game_link.cpp" "$root\runtime\src\elf.cpp" "$root\runtime\src\syscalls.cpp" "$root\gpu\src\vk_stub.cpp" /Fe"$root\build\k2inmyoldpc-recomp.exe" /Fo"$root\build\"
 if ($LASTEXITCODE) { throw "k2inmyoldpc-recomp build failed" }
 
 Write-Host "Built build\ppurecomp.exe and build\k2inmyoldpc-recomp.exe (AVX1+FMA3)"

@@ -41,7 +41,9 @@ target_include_directories(ppurecomp PRIVATE runtime/include tools/ppurecomp)
 
 add_library(kz_runtime STATIC
   runtime/src/memory.cpp
-  runtime/src/game_link.cpp)
+  runtime/src/game_link.cpp
+  runtime/src/elf.cpp
+  runtime/src/syscalls.cpp)
 target_include_directories(kz_runtime PUBLIC runtime/include)
 target_compile_options(kz_runtime PRIVATE -O2 -W3 -D_CRT_SECURE_NO_WARNINGS)
 

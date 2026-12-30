@@ -116,8 +116,12 @@ std::string emit_ppu(const PPUInsn& in, u32 addr) {
     case 14: std::snprintf(buf,sizeof buf,"%s = (u64)((s64)%s + (s64)%d); // addi\n", r(in.rt).c_str(), RA.c_str(), (int)in.simm); return buf;
     case 15: std::snprintf(buf,sizeof buf,"%s = (u64)((s64)%s + ((s64)%d << 16)); // addis\n", r(in.rt).c_str(), RA.c_str(), (int)in.simm); return buf;
     case 18: {
-        if (in.lk) std::snprintf(buf,sizeof buf,"c.lr = 0x%08Xull; /* b%s%s target resolved */\n", addr+4, in.aa?"a":"", in.lk?"l":"");
-        else std::snprintf(buf,sizeof buf,"/* b%s target=0x%08X (cfg) */\n", in.aa?"a":"", in.aa ? in.li : (addr + in.li));
+        u32 target = in.aa ? (u32)in.li : (u32)(addr + (s32)in.li);
+        if (in.lk) {
+            std::snprintf(buf,sizeof buf,"c.lr = 0x%08Xull; kz_call(c, base, 0x%08X); // bl\n", addr+4, target);
+        } else {
+            std::snprintf(buf,sizeof buf,"/* b 0x%08X (unresolved tail jump in stub) */\n", target);
+        }
         return buf;
     }
     case 16: std::snprintf(buf,sizeof buf,"/* bc bo=%u bi=%u bd=%d (cfg) */\n", in.bo, in.bi, in.bd); return buf;

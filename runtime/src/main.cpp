@@ -1,5 +1,7 @@
 #include <kz/game_link.h>
 #include <kz/memory.h>
+#include <kz/elf.h>
+#include <kz/syscalls.h>
 #include <cstdio>
 #include <string>
 
@@ -9,12 +11,13 @@ static void usage() {
     std::fprintf(stderr,
         "K2InMyOldPC-Recomp (AVX1+FMA3 baseline, no AVX2)\n"
         "usage:\n"
-        "  k2inmyoldpc-recomp --run <path-to-game-module>   load native game module (built locally from your own copy)\n"
-        "  k2inmyoldpc-recomp --info                        show build/runtime info\n");
+        "  k2inmyoldpc-recomp --info\n"
+        "  k2inmyoldpc-recomp --load-eboot <decrypted-EBOOT.elf>\n"
+        "  k2inmyoldpc-recomp --run <game-module.dll> <decrypted-EBOOT.elf>\n");
 }
 
 int main(int argc, char** argv) {
-    std::fprintf(stdout, "K2InMyOldPC-Recomp scaffold (AVX1+FMA3). No game files are bundled.\n");
+    std::fprintf(stdout, "K2InMyOldPC-Recomp (AVX1+FMA3). No game files are bundled.\n");
     if (argc < 2) { usage(); return 2; }
 
     std::string cmd = argv[1];
@@ -24,9 +27,19 @@ int main(int argc, char** argv) {
         std::fprintf(stdout, "game module: not built (requires player's own copy)\n");
         return 0;
     }
-    if (cmd == "--run" && argc >= 3) {
+    if (cmd == "--load-eboot" && argc >= 3) {
         GuestMemory mem;
         if (!mem.reserve()) { std::fprintf(stderr, "failed to reserve 4GB guest memory\n"); return 1; }
+        LoadedElf elf{}; std::string err;
+        if (!load_ppu_elf(argv[2], mem, elf, err)) { std::fprintf(stderr, "%s\n", err.c_str()); return 1; }
+        std::fprintf(stdout, "[boot] guest memory ready, entry=0x%08X toc=0x%08X\n", elf.entry_code, elf.entry_toc);
+        return 0;
+    }
+    if (cmd == "--run" && argc >= 4) {
+        GuestMemory mem;
+        if (!mem.reserve()) { std::fprintf(stderr, "failed to reserve 4GB guest memory\n"); return 1; }
+        LoadedElf elf{}; std::string err;
+        if (!load_ppu_elf(argv[3], mem, elf, err)) { std::fprintf(stderr, "%s\n", err.c_str()); return 1; }
         KzRuntimeExports rt{};
         rt.version = KZ_GAME_LINK_VERSION;
         rt.guest_base = mem.base();
@@ -34,13 +47,12 @@ int main(int argc, char** argv) {
         KzGameExports game{};
         if (!kz_load_game_module(argv[2], rt, game)) return 1;
         if (!game.entry) { std::fprintf(stderr, "game module has no entry\n"); return 1; }
-        PPUContext ctx{};
-        ctx.base = mem.base();
-        std::fprintf(stdout, "starting game module entry...\n");
+        PPUContext ctx{}; ctx.base = mem.base(); ctx.gpr[2] = elf.entry_toc;
+        std::fprintf(stdout, "[boot] starting entry 0x%08X toc=0x%08X\n", elf.entry_code, elf.entry_toc);
         game.entry(ctx, mem.base());
+        std::fprintf(stdout, "[boot] entry returned\n");
         return 0;
     }
-
     usage();
     return 2;
 }

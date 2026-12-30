@@ -138,7 +138,8 @@ int main(int argc, char** argv) {
     }
     {
         std::ofstream out(dir + "/ppu_stubs.cpp", std::ios::binary);
-        out << "#include \"ppu_funcs.h\"\n#include <kz/base.h>\n#include <cstdio>\n\n";
+        out << "#include \"ppu_funcs.h\"\n#include <kz/base.h>\n#include <cstdio>\n";
+        out << "extern \"C\" void kz_call(PPUContext& c, unsigned char* base, unsigned int addr);\n\n";
         size_t limit = funcs.size() < 256 ? funcs.size() : 256; // scaffold: emit first chunk only
         for (size_t i = 0; i < limit; ++i) emit_function(out, buf, ph, funcs[i]);
         out << "// Scaffold note: " << funcs.size() << " functions discovered; emitted " << limit << " stubs.\n";
@@ -147,10 +148,13 @@ int main(int argc, char** argv) {
         std::ofstream out(dir + "/ppu_registry.cpp", std::ios::binary);
         out << "#include \"ppu_funcs.h\"\n#include <kz/ppu_context.h>\n";
         out << "struct PpuFunc { u32 addr; void (*fn)(PPUContext&,u8*); };\n";
-        out << "extern const PpuFunc kPpuFuncs[] = {\n";
+        out << "static const PpuFunc kPpuFuncs[] = {\n";
         size_t limit = funcs.size() < 256 ? funcs.size() : 256;
         for (size_t i = 0; i < limit; ++i) { char n[64]; std::snprintf(n,sizeof n,"sub_%08X", funcs[i].addr); out << "  {0x" << std::hex << funcs[i].addr << std::dec << ", " << n << "},\n"; }
         out << "};\nextern const unsigned kPpuFuncCount = " << limit << ";\n";
+        out << "extern \"C\" void (*kz_ppu_lookup(u32 addr))(PPUContext&,u8*) {\n";
+        out << "  for (unsigned i=0;i<kPpuFuncCount;i++) if (kPpuFuncs[i].addr==addr) return kPpuFuncs[i].fn;\n";
+        out << "  return nullptr;\n}\n";
     }
     {
         std::ofstream out(dir + "/CMakeLists.txt", std::ios::binary);

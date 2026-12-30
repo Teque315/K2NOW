@@ -1,0 +1,15 @@
+build/
+generated/
+gamedata/
+reference/
+*.log
+*.pdb
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+*.ilk
+.vs/
+
+__pycache__/

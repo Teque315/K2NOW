@@ -52,7 +52,7 @@ Verification rule: every build flag file and every source file is checked for
 - [x] Inspect RPCS3 installation and game copy (read-only)
 - [x] Audit upstream `dodoflump/K2XPC` for architecture and AVX2 sites
 - [x] Choose AVX1 + FMA3 baseline and static-recomp blueprint
-- [ ] Restore shell/compiler execution on this machine (currently blocked by `pwsh.EXE` elevation error 740)
+- [x] Restore shell/compiler execution on this machine (pwsh elevation error 740 fixed; shell verified)
 
 ### Phase 1 — Inventory and capture
 - Identify the decrypted game EBOOT, embedded SPU ELFs, imports, and shaders from the player's copy.
@@ -87,9 +87,7 @@ Verification rule: every build flag file and every source file is checked for
 - Optimise the AVX1 + FMA3 hot paths (128-bit equivalents of upstream's AVX2 loops) and measure
   against the AVX2 baseline to quantify the cost.
 
-## Known environment blocker
+## Environment status
 
-As of 29 December 2026 the agent's shell tool fails on every command with
-`failed to spawn C:\Program Files\PowerShell\7\pwsh.EXE: The requested operation requires elevation.
-(os error 740)`. File reads/writes work, so documentation and source drafting can proceed, but
-cloning, compiling, and running RPCS3 or the port require shell execution to be restored first.
+- 29 Dec 2026: `pwsh.EXE` elevation error 740 blocked shell execution; fixed by user. Shell/toolchain verified (VS BuildTools 2026 clang-cl 22.1.3, Python 3.10, CMake/Ninja).
+- Vulkan SDK not installed/found yet (`VULKAN_SDK` unset). No game files are copied into this repo.

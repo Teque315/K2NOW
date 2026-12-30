@@ -1,4 +1,4 @@
-# K2InMyOldPC-Recomp — Killzone 2 on Windows (native recomp)
+# Killzone 2 running natively on Windows
 
 Killzone 2 running natively on Windows, built on your PC from your own copy of the game.
 

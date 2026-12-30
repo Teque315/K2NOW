@@ -9,15 +9,15 @@ bool kz_load_game_module(const char* path, const KzRuntimeExports& rt, KzGameExp
 
 static void usage() {
     std::fprintf(stderr,
-        "Killzone-2-natively-on-Windows (AVX1+FMA3 baseline, no AVX2)\n"
+        "K2NOW (AVX1+FMA3 baseline, no AVX2)\n"
         "usage:\n"
-        "  killzone-2-natively-on-windows --info\n"
-        "  killzone-2-natively-on-windows --load-eboot <decrypted-EBOOT.elf>\n"
-        "  killzone-2-natively-on-windows --run <game-module.dll> <decrypted-EBOOT.elf>\n");
+        "  k2now --info\n"
+        "  k2now --load-eboot <decrypted-EBOOT.elf>\n"
+        "  k2now --run <game-module.dll> <decrypted-EBOOT.elf>\n");
 }
 
 int main(int argc, char** argv) {
-    std::fprintf(stdout, "Killzone-2-natively-on-Windows (AVX1+FMA3). No game files are bundled.\n");
+    std::fprintf(stdout, "K2NOW (AVX1+FMA3). No game files are bundled.\n");
     if (argc < 2) { usage(); return 2; }
 
     std::string cmd = argv[1];

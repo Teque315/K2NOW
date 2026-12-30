@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(Killzone-2-natively-on-Windows CXX)
+project(K2NOW CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -51,9 +51,9 @@ add_library(kz_gpu_stub STATIC gpu/src/vk_stub.cpp)
 target_include_directories(kz_gpu_stub PUBLIC gpu/include runtime/include)
 target_compile_options(kz_gpu_stub PRIVATE -O2 -W3 -D_CRT_SECURE_NO_WARNINGS)
 
-add_executable(killzone-2-natively-on-windows runtime/src/main.cpp)
-target_link_libraries(killzone-2-natively-on-windows PRIVATE kz_runtime kz_gpu_stub)
-target_compile_options(killzone-2-natively-on-windows PRIVATE -O2 -W3 -D_CRT_SECURE_NO_WARNINGS)
+add_executable(k2now runtime/src/main.cpp)
+target_link_libraries(k2now PRIVATE kz_runtime kz_gpu_stub)
+target_compile_options(k2now PRIVATE -O2 -W3 -D_CRT_SECURE_NO_WARNINGS)
 
 # SPU recompiler and its ISA table live in Python; no compiled tool yet.
 if(Python3_Interpreter_FOUND)

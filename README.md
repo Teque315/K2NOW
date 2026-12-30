@@ -1,4 +1,4 @@
-# Killzone 2 running natively on Windows
+# K2NOW
 
 Killzone 2 running natively on Windows, built on your PC from your own copy of the game.
 

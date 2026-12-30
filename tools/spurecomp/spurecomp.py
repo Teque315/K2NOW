@@ -76,7 +76,7 @@ def main(argv=None):
         ap.print_help(); return 0
     with open(args.eboot, "rb") as f: blob = f.read()
     if blob[:4] != ELF_MAGIC or blob[5] != 2:
-        print("error: not a big-endian ELF; Killzone-2-running-natively-on-Windows never decrypts game files", file=sys.stderr); return 1
+        print("error: not a big-endian ELF; Killzone-2-natively-on-Windows never decrypts game files", file=sys.stderr); return 1
     progs = list(find_spu_elfs(blob))
     print(f"found {len(progs)} embedded SPU ELF programs")
     for idx, p in enumerate(progs):

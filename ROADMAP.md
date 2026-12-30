@@ -52,7 +52,6 @@ Verification rule: every build flag file and every source file is checked for
 - [x] Inspect RPCS3 installation and game copy (read-only)
 - [x] Audit upstream `dodoflump/K2XPC` for architecture and AVX2 sites
 - [x] Choose AVX1 + FMA3 baseline and static-recomp blueprint
-- [x] Restore shell/compiler execution on this machine (pwsh elevation error 740 fixed; shell verified)
 
 ### Phase 1 — Inventory and capture
 - Identify the decrypted game EBOOT, embedded SPU ELFs, imports, and shaders from the player's copy.
